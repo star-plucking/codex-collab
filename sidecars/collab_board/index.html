@@ -100,7 +100,7 @@
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .brand-cluster {
-      display: flex; align-items: center; gap: 9px; flex-shrink: 0;
+      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
     }
     .brand-mark {
       width: 26px; height: 26px; border-radius: 9px;
@@ -109,15 +109,19 @@
       display: grid; place-items: center;
       flex-shrink: 0;
     }
+    .brand-title {
+      font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em;
+      color: var(--fg); white-space: nowrap;
+    }
     .beacon {
       position: relative;
       display: inline-flex; align-items: center; gap: 6px;
-      height: 26px; padding: 0 9px; border-radius: 99px;
+      height: 24px; padding: 0 9px; border-radius: 99px;
       background: var(--card); box-shadow: var(--shadow-tile);
     }
     .beacon-dot {
-      position: relative; width: 7px; height: 7px; border-radius: 50%;
-      background: var(--ok);
+      position: relative; width: 6.5px; height: 6.5px; border-radius: 50%;
+      background: var(--ok); flex-shrink: 0;
     }
     .beacon.running .beacon-dot { background: var(--warn); }
     .beacon.running .beacon-dot::after {
@@ -127,8 +131,8 @@
     }
     .beacon.err .beacon-dot { background: var(--err); }
     .beacon.locked .beacon-dot { background: var(--primary); }
-    .beacon-count {
-      font-size: 11px; font-weight: 600; color: var(--fg-muted);
+    .beacon-text {
+      font-size: 11px; font-weight: 600; color: var(--fg-muted); white-space: nowrap;
     }
     @keyframes ping {
       0% { transform: scale(1); opacity: 0.6; }
@@ -220,6 +224,43 @@
       display: flex; flex-direction: column; justify-content: space-between;
       min-width: 0;
       transition: transform .16s ease, box-shadow .16s ease;
+    }
+
+    /* Tile Kicker (Essential Micro-Label) */
+    .tile-kicker {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 10.5px; font-weight: 600; color: var(--fg-muted);
+      letter-spacing: 0.01em; margin-bottom: 6px;
+    }
+    .tile-kicker-left {
+      display: inline-flex; align-items: center; gap: 5px; min-width: 0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .effort-tag {
+      padding: 1px 6px; border-radius: 6px;
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+      color: var(--effort-color);
+      background: color-mix(in srgb, var(--effort-color) 14%, transparent);
+      flex-shrink: 0;
+    }
+    .hero-state-label {
+      font-size: 12px; font-weight: 600; color: var(--fg-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ops-unit {
+      font-size: 10.5px; font-weight: 500; color: var(--fg-muted);
+    }
+    .card-kicker {
+      font-size: 11.5px; font-weight: 600; color: var(--fg-muted);
+      white-space: nowrap;
+    }
+    .pill-btn-text {
+      width: auto; padding: 0 9px; gap: 5px;
+      display: inline-flex; align-items: center;
+      font-size: 11px; font-weight: 600;
+    }
+    @media (max-width: 480px) {
+      .brand-title { display: none; }
     }
 
     /* Tile spans (wide default) */
@@ -704,31 +745,35 @@
           <path d="M27 25L37 39M37 25L27 39" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
         </svg>
       </div>
-      <div id="live-beacon" class="beacon" title="Live status">
+      <span class="brand-title">Codex Collab</span>
+      <div id="live-beacon" class="beacon" title="实时状态">
         <span class="beacon-dot"></span>
-        <span id="live-count" class="beacon-count mono tnum" style="display:none;"></span>
+        <span id="live-text" class="beacon-text tnum">待命</span>
       </div>
     </div>
 
     <div class="toolbar-controls">
-      <div id="scope-seg" class="bento-seg" style="display:none;" role="group" aria-label="Scope">
-        <button id="btn-scope-conv" type="button" data-scope="conv" title="Current conversation">
+      <div id="scope-seg" class="bento-seg" style="display:none;" role="group" aria-label="记录范围">
+        <button id="btn-scope-conv" type="button" data-scope="conv" title="当前对话记录">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>对话</span>
           <span id="cnt-conv" class="mono tnum">0</span>
         </button>
-        <button id="btn-scope-all" type="button" data-scope="all" title="All history">
+        <button id="btn-scope-all" type="button" data-scope="all" title="全部历史记录">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>全部</span>
           <span id="cnt-all" class="mono tnum">0</span>
         </button>
       </div>
 
       <div class="bento-select">
-        <select id="run-select" aria-label="Run history" title="Switch run"></select>
+        <select id="run-select" aria-label="任务历史" title="切换最近任务"></select>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4.5 6.2L8 9.8l3.5-3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
 
-      <button id="btn-clear" class="bento-icon-btn danger" type="button" title="Clear history" aria-label="Clear history">
+      <button id="btn-clear" class="bento-icon-btn danger pill-btn-text" type="button" title="清空历史记录" aria-label="清空历史记录">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+        <span>清空</span>
       </button>
     </div>
   </header>
@@ -742,7 +787,7 @@
           <path d="M27 25L37 39M37 25L27 39" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
         </svg>
       </div>
-      <span class="empty-pill mono">···</span>
+      <span class="empty-pill">正在同步协作记录...</span>
     </div>
   </main>
 
@@ -844,15 +889,15 @@
     function renderRunSelect(runs) {
       const selEl = document.getElementById('run-select');
       if (!runs.length) {
-        selEl.innerHTML = '<option value="">—</option>';
+        selEl.innerHTML = '<option value="">暂无记录</option>';
         selEl.disabled = true;
         return;
       }
       selEl.disabled = false;
-      const autoOpt = `<option value="__AUTO__" ${followLatest ? 'selected' : ''}>⚡ ${runs.length}</option>`;
+      const autoOpt = `<option value="__AUTO__" ${followLatest ? 'selected' : ''}>⚡ 自动跟随最新 (${runs.length})</option>`;
       const items = runs.map((r) => {
         const dot = r.status === 'running' ? '●' : (r.status === 'error' ? '✕' : (r.verdict === 'NEEDS_REVISION' ? '▲' : '✓'));
-        const text = (r.prompt_preview || r.role || r.run_id).slice(0, 24);
+        const text = (r.prompt_preview || r.role || r.run_id).slice(0, 22);
         const selAttr = !followLatest && r.run_id === selectedRunId ? 'selected' : '';
         return `<option value="${esc(r.run_id)}" ${selAttr}>${esc(`${dot} ${text}`)}</option>`;
       }).join('');
@@ -878,23 +923,29 @@
       let ringCls = 'ring-gauge';
       let arcOffset = 0;
       let glyph = SVG.check;
+      let stateText = '已完成';
       let verdictHtml = '';
 
       if (run.status === 'running') {
         ringCls += ' running';
         arcOffset = CIRC * 0.68;
-        glyph = execSteps.some((s) => s.running) ? SVG.terminal : SVG.spark;
+        const isExecRunning = execSteps.some((s) => s.running);
+        glyph = isExecRunning ? SVG.terminal : SVG.spark;
+        stateText = isExecRunning ? '执行指令中' : '模型思考中';
       } else if (run.status === 'error') {
         ringCls += ' err';
         glyph = SVG.cross;
-        verdictHtml = `<span class="verdict-chip err mono">ERR ${esc(run.exit_code ?? '')}</span>`;
+        stateText = `异常退出 (${run.exit_code ?? '?'})`;
+        verdictHtml = `<span class="verdict-chip err mono">ERR</span>`;
       } else if (run.verdict === 'NEEDS_REVISION') {
         ringCls += ' rev';
         glyph = SVG.alert;
+        stateText = '需返修';
         const bBadge = run.blocker_count > 0 ? ` · ${run.blocker_count}` : '';
         verdictHtml = `<span class="verdict-chip rev mono">REV${bBadge}</span>`;
       } else if (run.verdict === 'PASS') {
         glyph = SVG.check;
+        stateText = '审查通过';
         verdictHtml = `<span class="verdict-chip pass mono">PASS</span>`;
       }
 
@@ -923,8 +974,8 @@
       }
 
       const modelTooltip = [
-        modelName,
-        `effort: ${eff.key} (${eff.bars}/4)`,
+        `模型: ${modelName}`,
+        `推理强度: ${eff.key} (${eff.bars}/4)`,
         detail.provider || '',
         detail.codex_version || '',
       ].filter(Boolean).join(' · ');
@@ -948,7 +999,10 @@
               </div>
               <div class="hero-body">
                 <div class="hero-top">
-                  <span id="hero-clock" class="hero-clock mono tnum">${esc(elapsed)}</span>
+                  <div style="display:flex;align-items:baseline;gap:8px;min-width:0;">
+                    <span id="hero-clock" class="hero-clock mono tnum">${esc(elapsed)}</span>
+                    <span class="hero-state-label">${esc(stateText)}</span>
+                  </div>
                   ${verdictHtml}
                 </div>
                 <div class="flow-strip">
@@ -961,25 +1015,36 @@
           </div>
 
           <div class="bento-tile tile-model ${eff.cls}" title="${esc(modelTooltip)}" aria-label="${esc(modelTooltip)}">
-            <div class="model-head">
-              <span class="model-glyph">${SVG.cpu}</span>
-              <span class="model-name mono">${esc(modelName)}</span>
+            <div>
+              <div class="tile-kicker">
+                <span class="tile-kicker-left">模型与推理强度</span>
+                <span class="effort-tag mono">${esc(eff.key)}</span>
+              </div>
+              <div class="model-head">
+                <span class="model-glyph">${SVG.cpu}</span>
+                <span class="model-name mono">${esc(modelName)}</span>
+              </div>
             </div>
             <div class="effort-meter" role="meter" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${eff.bars}">
               ${effortBarsHtml}
             </div>
           </div>
 
-          <div class="bento-tile tile-ops" title="Exec: ${execSteps.length} (${failedCount} failed) · Thoughts: ${thoughtCount}">
+          <div class="bento-tile tile-ops" title="指令执行: ${execSteps.length} (${failedCount} 失败) · 思考说明: ${thoughtCount}">
+            <div class="tile-kicker">
+              <span class="tile-kicker-left">指令与思考</span>
+            </div>
             <div class="ops-pair">
               <div class="ops-stat exec">
                 ${SVG.terminal}
                 <span class="ops-num mono tnum">${execSteps.length}</span>
-                ${failedCount > 0 ? `<span class="err-pip mono tnum">!${failedCount}</span>` : ''}
+                <span class="ops-unit">指令</span>
+                ${failedCount > 0 ? `<span class="err-pip mono tnum">${failedCount}失败</span>` : ''}
               </div>
               <div class="ops-stat thought">
                 ${SVG.spark}
                 <span class="ops-num mono tnum">${thoughtCount}</span>
+                <span class="ops-unit">思考</span>
               </div>
             </div>
             <div class="ratio-track">
@@ -989,17 +1054,24 @@
             </div>
           </div>
 
-          <div class="bento-tile tile-tokens" title="${tokens != null ? `${tokens.toLocaleString()} tokens` : 'Counting tokens...'}">
+          <div class="bento-tile tile-tokens" title="${tokens != null ? `${tokens.toLocaleString()} tokens` : '正在统计 Token...'}">
+            <div class="tile-kicker">
+              <span class="tile-kicker-left">Token 消耗</span>
+            </div>
             <div class="tok-head">
               ${SVG.layers}
-              <span class="tok-val mono tnum ${tokens == null ? 'pending' : ''}">${esc(fmtTokens(tokens))}</span>
+              <span class="tok-val mono tnum ${tokens == null ? 'pending' : ''}">${esc(tokens == null ? '统计中' : fmtTokens(tokens))}</span>
             </div>
             <div class="mag-track">
               <div class="mag-fill ${tokens == null && run.status === 'running' ? 'pulse' : ''}" style="width:${tokPct.toFixed(1)}%"></div>
             </div>
           </div>
 
-          <div class="bento-tile tile-sandbox ${sbCls}" title="${esc(sbRaw)} · ${diffFiles} files changed">
+          <div class="bento-tile tile-sandbox ${sbCls}" title="沙箱: ${esc(sbRaw)} · 改动 ${diffFiles} 个文件">
+            <div class="tile-kicker">
+              <span class="tile-kicker-left">沙箱与改动</span>
+              ${run.platform ? `<span class="mono" style="font-size:10px;opacity:0.8;">${esc(run.platform)}</span>` : ''}
+            </div>
             <div class="sb-head">
               <span class="sb-icon">${sbIcon}</span>
               <span class="sb-mode mono">${esc(sbShort)}</span>
@@ -1007,9 +1079,8 @@
             <div class="sb-foot">
               <span class="diff-badge mono tnum ${diffFiles > 0 ? 'dirty' : ''}">
                 ${SVG.diff}
-                <span>±${diffFiles}</span>
+                <span>${diffFiles > 0 ? `改动 ${diffFiles} 文件` : '未改文件'}</span>
               </span>
-              ${run.platform ? `<span class="flow-pill mono" style="font-size:10px;padding:1px 6px;">${esc(run.platform)}</span>` : ''}
             </div>
           </div>
         </section>`;
@@ -1025,10 +1096,11 @@
         return `<div class="diff-line"><span class="diff-code ${cls}">${esc(code)}</span><span>${esc(file)}</span></div>`;
       }).join('');
       return `
-        <section class="bento-card diff-card" title="Git diff scope">
+        <section class="bento-card diff-card" title="Git 改动范围">
           <div class="card-strip">
             <div class="card-strip-left">
               <span class="strip-badge diff">${SVG.diff}</span>
+              <span class="card-kicker" style="color:var(--warn);">文件改动 (Git)</span>
               <span class="diff-badge dirty mono tnum">±${lines.length}</span>
             </div>
             <span class="meta-chip mono" title="${esc(run.workdir)}">${SVG.folder}<span>${esc(shortPath(run.workdir))}</span></span>
@@ -1044,9 +1116,10 @@
           <div class="card-strip">
             <div class="card-strip-left">
               <span class="strip-badge out">${SVG.check}</span>
+              <span class="card-kicker">最终输出</span>
               ${run.verdict ? `<span class="verdict-chip ${run.verdict === 'PASS' ? 'pass' : 'rev'} mono">${esc(run.verdict)}</span>` : ''}
             </div>
-            <button id="btn-copy-out" class="mini-icon-btn" type="button" title="Copy output" aria-label="Copy output">${SVG.copy}</button>
+            <button id="btn-copy-out" class="mini-icon-btn pill-btn-text" type="button" title="复制输出" aria-label="复制输出">${SVG.copy}<span>复制</span></button>
           </div>
           <pre class="answer-pre">${esc(detail.final_output)}</pre>
         </section>`;
@@ -1082,17 +1155,16 @@
       renderRunSelect(runs);
 
       const beacon = document.getElementById('live-beacon');
-      const liveCnt = document.getElementById('live-count');
+      const liveText = document.getElementById('live-text');
       beacon.classList.toggle('running', runningCount > 0);
       beacon.classList.toggle('err', runningCount === 0 && run?.status === 'error');
       beacon.classList.toggle('locked', runningCount === 0 && !followLatest);
       if (runningCount > 0) {
-        liveCnt.style.display = '';
-        liveCnt.textContent = String(runningCount);
-        beacon.title = `Running (${runningCount})`;
+        liveText.textContent = `执行中 (${runningCount})`;
+        beacon.title = `当前有 ${runningCount} 个任务执行中`;
       } else {
-        liveCnt.style.display = 'none';
-        beacon.title = followLatest ? 'Auto-follow latest' : 'Pinned run';
+        liveText.textContent = followLatest ? '自动跟随' : '已锁定';
+        beacon.title = followLatest ? '自动跟随最新任务' : '已锁定历史任务';
       }
 
       const container = document.getElementById('main-content');
@@ -1107,8 +1179,8 @@
                 <path d="M27 25L37 39M37 25L27 39" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
               </svg>
             </div>
-            <span class="empty-pill mono">/codex-collab</span>
-            ${hasOther ? `<button id="btn-show-all" class="empty-action mono" type="button">${SVG.globe}<span>${state.totalAllCount}</span></button>` : ''}
+            <span class="empty-pill">${state.hasConversationId && filterMode === 'conv' ? '当前对话暂无记录' : '暂无协作记录'} · 触发 /codex-collab 后自动实时追踪</span>
+            ${hasOther ? `<button id="btn-show-all" class="empty-action" type="button">${SVG.globe}<span>查看全部历史 (${state.totalAllCount})</span></button>` : ''}
           </div>`;
         const showAllBtn = document.getElementById('btn-show-all');
         if (showAllBtn) {
@@ -1131,9 +1203,9 @@
       const steps = detail.steps || [];
       let stepsHtml = '';
       if (viewMode === 'raw') {
-        stepsHtml = `<pre class="answer-pre mono">${esc(detail.raw_tail || '···')}</pre>`;
+        stepsHtml = `<pre class="answer-pre mono">${esc(detail.raw_tail || '等待日志...')}</pre>`;
       } else if (!steps.length) {
-        stepsHtml = `<div style="padding:8px 4px;color:var(--fg-faint);font-size:12px;" class="mono">${run.status === 'running' ? '···' : '—'}</div>`;
+        stepsHtml = `<div style="padding:8px 4px;color:var(--fg-muted);font-size:12px;">${run.status === 'running' ? '正在等待命令或思考输出...' : '本次未执行终端命令，直接返回了结果。'}</div>`;
       } else {
         const showAllOlder = expandedOlderRuns.has(run.run_id);
         const hiddenCount = !showAllOlder && steps.length > RECENT_VISIBLE_STEPS
@@ -1142,9 +1214,9 @@
         const visibleSteps = hiddenCount > 0 ? steps.slice(hiddenCount) : steps;
 
         const olderToggle = hiddenCount > 0
-          ? `<button id="btn-older" class="older-pill mono tnum" type="button">${SVG.chevRight}<span>+${hiddenCount}</span></button>`
+          ? `<button id="btn-older" class="older-pill tnum" type="button">${SVG.chevRight}<span>展开更早的 ${hiddenCount} 步</span></button>`
           : (steps.length > RECENT_VISIBLE_STEPS
-            ? `<button id="btn-older" class="older-pill mono tnum" type="button">${SVG.chevUp}<span>-${steps.length - RECENT_VISIBLE_STEPS}</span></button>`
+            ? `<button id="btn-older" class="older-pill tnum" type="button">${SVG.chevUp}<span>收起更早步骤</span></button>`
             : '');
 
         stepsHtml = `<div class="timeline">${olderToggle}${visibleSteps.map((st, vIdx) => {
@@ -1157,8 +1229,8 @@
             const lines = st.output ? st.output.split(/\r?\n/).length : 0;
             const outBlock = st.output ? `
               <button class="exec-toggle mono tnum" data-out-key="${esc(outKey)}" data-open="${isOpen ? '1' : '0'}" type="button">
-                <span class="exec-toggle-left">${isOpen ? SVG.chevDown : SVG.chevRight}<span>${lines}L</span></span>
-                <span>${st.output.length}B</span>
+                <span class="exec-toggle-left">${isOpen ? SVG.chevDown : SVG.chevRight}<span>${isOpen ? '收起输出' : '展开输出'} (${lines} 行)</span></span>
+                <span>${st.output.length} 字符</span>
               </button>
               ${isOpen ? `<pre class="exec-out mono">${esc(st.output)}</pre>` : ''}` : '';
             return `
@@ -1188,17 +1260,20 @@
         ${renderBentoDashboard(run, detail)}
 
         <section class="bento-card">
+          <div class="card-strip" style="margin-bottom:6px;">
+            <span class="card-kicker">任务提示词</span>
+            ${isLongPrompt ? `<button id="btn-prompt-toggle" class="mini-icon-btn pill-btn-text" type="button" title="${promptOpen ? '收起' : '展开'}">${promptOpen ? SVG.chevUp : SVG.chevDown}<span>${promptOpen ? '收起' : '展开'}</span></button>` : ''}
+          </div>
           <div class="prompt-wrap">
             <div class="prompt-rail"></div>
             <div class="prompt-content">
               <div class="prompt-top">
                 <pre class="prompt-text ${promptOpen ? '' : 'collapsed'}">${esc(promptText)}</pre>
-                ${isLongPrompt ? `<button id="btn-prompt-toggle" class="mini-icon-btn" type="button" title="${promptOpen ? 'Collapse' : 'Expand'}">${promptOpen ? SVG.chevUp : SVG.chevDown}</button>` : ''}
               </div>
               <div class="chip-row">
-                ${run.scope ? `<span class="meta-chip scope mono" title="${esc(run.scope)}">${SVG.target}<span>${esc(run.scope)}</span></span>` : ''}
+                ${run.scope ? `<span class="meta-chip scope mono" title="允许范围: ${esc(run.scope)}">${SVG.target}<span>范围 ${esc(run.scope)}</span></span>` : ''}
                 <span class="meta-chip mono" title="${esc(run.workdir || '')}">${SVG.folder}<span>${esc(shortPath(run.workdir))}</span></span>
-                ${liveSid ? `<button id="btn-copy-sid" class="meta-chip clickable mono" type="button" data-sid="${esc(liveSid)}" title="Copy session ID: ${esc(liveSid)}">${SVG.hash}<span>${esc(liveSid.slice(0, 8))}</span></button>` : ''}
+                ${liveSid ? `<button id="btn-copy-sid" class="meta-chip clickable mono" type="button" data-sid="${esc(liveSid)}" title="点击复制 Session ID: ${esc(liveSid)}">${SVG.hash}<span>${esc(liveSid.slice(0, 8))}</span></button>` : ''}
               </div>
             </div>
           </div>
@@ -1210,9 +1285,9 @@
               <span class="dot"></span>
               <span class="val mono">${esc(detail.current_activity || '—')}</span>
             </div>
-            <div class="bento-seg" id="view-toggle" role="group" aria-label="View mode">
-              <button data-v="timeline" class="${viewMode === 'timeline' ? 'active' : ''}" type="button" title="Timeline">${SVG.timeline}</button>
-              <button data-v="raw" class="${viewMode === 'raw' ? 'active' : ''}" type="button" title="Raw logs">${SVG.code}</button>
+            <div class="bento-seg" id="view-toggle" role="group" aria-label="视图切换">
+              <button data-v="timeline" class="${viewMode === 'timeline' ? 'active' : ''}" type="button" title="动作流">${SVG.timeline}<span>动作流</span></button>
+              <button data-v="raw" class="${viewMode === 'raw' ? 'active' : ''}" type="button" title="原始日志">${SVG.code}<span>日志</span></button>
             </div>
           </div>
           ${stepsHtml}
@@ -1268,10 +1343,10 @@
           try {
             await navigator.clipboard.writeText(detail.final_output || '');
             copyOutBtn.classList.add('copied');
-            copyOutBtn.innerHTML = SVG.check;
+            copyOutBtn.innerHTML = `${SVG.check}<span>已复制</span>`;
             setTimeout(() => {
               copyOutBtn.classList.remove('copied');
-              copyOutBtn.innerHTML = SVG.copy;
+              copyOutBtn.innerHTML = `${SVG.copy}<span>复制</span>`;
             }, 1200);
           } catch {}
         });
