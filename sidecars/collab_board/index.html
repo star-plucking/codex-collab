@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Codex Collab</title>
+  <script src="/preload.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: var(--background, #f4f5f7);
+      --card: var(--card, #ffffff);
+      --card-elev: #ffffff;
+      --fg: var(--foreground, #14171a);
+      --fg-muted: var(--muted-foreground, #5f6973);
+      --fg-faint: var(--placeholder, #98a2ac);
+      --primary: var(--primary, #2563eb);
+      --primary-fg: var(--primary-foreground, #ffffff);
+      --err: var(--error, #dc2626);
+      --ok: #16a34a;
+      --warn: #d97706;
+      --xhigh: #7c3aed;
+      --low: #0284c7;
+
+      --line: var(--border, color-mix(in srgb, var(--fg) 8%, transparent));
+      --card-line: var(--card-border, color-mix(in srgb, var(--fg) 9%, transparent));
+      --fill: color-mix(in srgb, var(--fg) 4%, transparent);
+      --fill-strong: color-mix(in srgb, var(--fg) 7%, transparent);
+      --hover: color-mix(in srgb, var(--fg) 6.5%, transparent);
+      --ring: color-mix(in srgb, var(--primary) 55%, transparent);
+      --shadow-tile: 0 1px 2px rgba(15, 23, 42, 0.04), 0 0 0 1px var(--card-line);
+      --shadow-thumb: 0 1px 3px rgba(15, 23, 42, 0.12), 0 0 0 1px color-mix(in srgb, var(--fg) 6%, transparent);
+
+      --r-tile: 16px;
+      --r-sub: 11px;
+      --r-pill: 10px;
+      --font: var(--font-family, "Google Sans Flex", "Google Sans", "SF Pro Display", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+      --mono: var(--editor-font-family, "Google Sans Code", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+      --col: 760px;
+      --inline: max(14px, calc((100% - var(--col)) / 2));
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: var(--background, #0d0f12);
+        --card: var(--card, #15181e);
+        --card-elev: #1d212a;
+        --fg: var(--foreground, #eceff4);
+        --fg-muted: var(--muted-foreground, #8f98a3);
+        --fg-faint: var(--placeholder, #57606a);
+        --primary: var(--primary, #60a5fa);
+        --primary-fg: var(--primary-foreground, #0d0f12);
+        --ok: #34d399;
+        --warn: #fbbf24;
+        --err: #f87171;
+        --xhigh: #a78bfa;
+        --low: #38bdf8;
+
+        --line: var(--border, color-mix(in srgb, var(--fg) 9%, transparent));
+        --card-line: var(--card-border, color-mix(in srgb, var(--fg) 10%, transparent));
+        --fill: color-mix(in srgb, var(--fg) 4.5%, transparent);
+        --fill-strong: color-mix(in srgb, var(--fg) 8%, transparent);
+        --hover: color-mix(in srgb, var(--fg) 7.5%, transparent);
+        --shadow-tile: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 0 0 1px var(--card-line);
+        --shadow-thumb: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--fg) 18%, transparent) transparent; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--fg) 18%, transparent);
+      border: 2px solid transparent; background-clip: padding-box; border-radius: 99px;
+    }
+    ::-webkit-scrollbar-track { background: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--fg);
+      font-family: var(--font); font-size: 13px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    }
+
+    .mono { font-family: var(--mono); }
+    .tnum { font-variant-numeric: tabular-nums; }
+    button, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus { outline: none; }
+    :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+    /* Sticky Minimalist Bento Toolbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      padding: 10px var(--inline);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand-cluster {
+      display: flex; align-items: center; gap: 9px; flex-shrink: 0;
+    }
+    .brand-mark {
+      width: 26px; height: 26px; border-radius: 9px;
+      background: var(--card);
+      box-shadow: var(--shadow-tile);
+      display: grid; place-items: center;
+      flex-shrink: 0;
+    }
+    .beacon {
+      position: relative;
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 26px; padding: 0 9px; border-radius: 99px;
+      background: var(--card); box-shadow: var(--shadow-tile);
+    }
+    .beacon-dot {
+      position: relative; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--ok);
+    }
+    .beacon.running .beacon-dot { background: var(--warn); }
+    .beacon.running .beacon-dot::after {
+      content: ""; position: absolute; inset: -1px; border-radius: 50%;
+      background: var(--warn); opacity: 0.55;
+      animation: ping 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .beacon.err .beacon-dot { background: var(--err); }
+    .beacon.locked .beacon-dot { background: var(--primary); }
+    .beacon-count {
+      font-size: 11px; font-weight: 600; color: var(--fg-muted);
+    }
+    @keyframes ping {
+      0% { transform: scale(1); opacity: 0.6; }
+      80%, 100% { transform: scale(2.8); opacity: 0; }
+    }
+
+    .toolbar-controls {
+      display: flex; align-items: center; gap: 7px; min-width: 0;
+    }
+
+    /* Bento Segmented Control */
+    .bento-seg {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 3px; border-radius: 11px;
+      background: var(--fill-strong);
+      box-shadow: inset 0 0 0 1px var(--line);
+      flex-shrink: 0;
+    }
+    .bento-seg button {
+      border: 0; background: transparent;
+      height: 24px; padding: 0 8px; border-radius: 8px;
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600; color: var(--fg-muted);
+      transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+    }
+    .bento-seg button:hover { color: var(--fg); }
+    .bento-seg button.active {
+      background: var(--card-elev); color: var(--fg);
+      box-shadow: var(--shadow-thumb);
+    }
+    .bento-seg svg { width: 13px; height: 13px; }
+
+    /* Bento Select Pill */
+    .bento-select {
+      position: relative; display: inline-flex; align-items: center;
+      max-width: 210px; min-width: 110px;
+    }
+    .bento-select select {
+      appearance: none; -webkit-appearance: none;
+      height: 30px; width: 100%;
+      padding: 0 26px 0 10px; border-radius: 10px;
+      background: var(--card); border: 0;
+      box-shadow: var(--shadow-tile);
+      font-size: 11.5px; color: var(--fg);
+      text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
+      transition: background-color .15s ease;
+    }
+    .bento-select select:hover { background: var(--card-elev); }
+    .bento-select svg {
+      position: absolute; right: 8px; pointer-events: none;
+      width: 13px; height: 13px; color: var(--fg-muted);
+    }
+
+    /* Bento Icon Button */
+    .bento-icon-btn {
+      width: 30px; height: 30px; border-radius: 10px;
+      border: 0; background: var(--card);
+      box-shadow: var(--shadow-tile);
+      display: grid; place-items: center;
+      color: var(--fg-muted); flex-shrink: 0;
+      transition: background-color .15s ease, color .15s ease, transform .12s ease;
+    }
+    .bento-icon-btn:hover { background: var(--card-elev); color: var(--fg); }
+    .bento-icon-btn.danger:hover {
+      color: var(--err);
+      background: color-mix(in srgb, var(--err) 10%, var(--card));
+    }
+    .bento-icon-btn:active { transform: scale(0.95); }
+    .bento-icon-btn svg { width: 14px; height: 14px; }
+
+    /* Main Container */
+    .main {
+      padding: 12px var(--inline) 28px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+
+    /* === BENTO GRID === */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .bento-tile {
+      position: relative; overflow: hidden;
+      background: var(--card);
+      border-radius: var(--r-tile);
+      box-shadow: var(--shadow-tile);
+      padding: 13px 14px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      min-width: 0;
+      transition: transform .16s ease, box-shadow .16s ease;
+    }
+
+    /* Tile spans (wide default) */
+    .tile-hero    { grid-column: span 7; min-height: 98px; }
+    .tile-model   { grid-column: span 5; min-height: 98px; }
+    .tile-ops     { grid-column: span 4; min-height: 78px; }
+    .tile-tokens  { grid-column: span 4; min-height: 78px; }
+    .tile-sandbox { grid-column: span 4; min-height: 78px; }
+
+    @media (max-width: 540px) {
+      .tile-hero    { grid-column: span 12; min-height: 88px; }
+      .tile-model   { grid-column: span 7; min-height: 88px; }
+      .tile-ops     { grid-column: span 5; min-height: 88px; }
+      .tile-tokens  { grid-column: span 6; min-height: 74px; }
+      .tile-sandbox { grid-column: span 6; min-height: 74px; }
+    }
+
+    /* Tile A: Hero Status & Flow */
+    .hero-row {
+      display: flex; align-items: center; gap: 13px; min-width: 0;
+    }
+    .ring-gauge {
+      position: relative; width: 48px; height: 48px; flex-shrink: 0;
+      display: grid; place-items: center;
+    }
+    .ring-gauge svg.ring-svg { width: 48px; height: 48px; transform: rotate(-90deg); }
+    .ring-track { fill: none; stroke: var(--line); stroke-width: 3.6; }
+    .ring-arc {
+      fill: none; stroke: var(--ok); stroke-width: 3.6; stroke-linecap: round;
+      transition: stroke-dashoffset .35s ease, stroke .2s ease;
+    }
+    .ring-gauge.running .ring-arc {
+      stroke: var(--warn);
+      animation: spin 1.25s linear infinite;
+      transform-origin: 24px 24px;
+    }
+    .ring-gauge.rev .ring-arc { stroke: var(--warn); }
+    .ring-gauge.err .ring-arc { stroke: var(--err); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .ring-glyph {
+      position: absolute; display: grid; place-items: center;
+      color: var(--ok);
+    }
+    .ring-gauge.running .ring-glyph { color: var(--warn); }
+    .ring-gauge.rev .ring-glyph { color: var(--warn); }
+    .ring-gauge.err .ring-glyph { color: var(--err); }
+    .ring-glyph svg { width: 18px; height: 18px; }
+
+    .hero-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .hero-top {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    }
+    .hero-clock {
+      font-size: 22px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05;
+      color: var(--fg);
+    }
+    .verdict-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 7px; border-radius: 7px;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+    .verdict-chip.pass {
+      color: var(--ok);
+      background: color-mix(in srgb, var(--ok) 13%, transparent);
+    }
+    .verdict-chip.rev {
+      color: var(--warn);
+      background: color-mix(in srgb, var(--warn) 15%, transparent);
+    }
+    .verdict-chip.err {
+      color: var(--err);
+      background: color-mix(in srgb, var(--err) 14%, transparent);
+    }
+
+    .flow-strip {
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+    }
+    .flow-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 7px; border-radius: 7px;
+      background: var(--fill); color: var(--fg-muted);
+      font-size: 11px; font-weight: 500;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .flow-pill.accent {
+      color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 11%, transparent);
+    }
+    .flow-pill svg { width: 11px; height: 11px; flex-shrink: 0; }
+
+    /* Tile B: Model & Visual Reasoning Effort Meter (ZERO TEXT LABELS) */
+    .tile-model {
+      --effort-color: var(--primary);
+      background:
+        radial-gradient(120px 80px at 100% 0%, color-mix(in srgb, var(--effort-color) 16%, transparent), transparent 72%),
+        var(--card);
+    }
+    .tile-model.eff-low    { --effort-color: var(--low); }
+    .tile-model.eff-medium { --effort-color: var(--ok); }
+    .tile-model.eff-high   { --effort-color: var(--warn); }
+    .tile-model.eff-xhigh  { --effort-color: var(--xhigh); }
+
+    .model-head {
+      display: flex; align-items: center; gap: 7px; min-width: 0;
+    }
+    .model-glyph {
+      width: 24px; height: 24px; border-radius: 8px; flex-shrink: 0;
+      display: grid; place-items: center;
+      color: var(--effort-color);
+      background: color-mix(in srgb, var(--effort-color) 14%, transparent);
+    }
+    .model-glyph svg { width: 14px; height: 14px; }
+    .model-name {
+      font-size: 13px; font-weight: 700; letter-spacing: -0.01em;
+      color: var(--fg);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* 4-Tier Ascending Bento Effort Meter */
+    .effort-meter {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: end;
+      gap: 5px;
+      height: 26px;
+    }
+    .effort-bar {
+      border-radius: 6px;
+      background: var(--fill-strong);
+      box-shadow: inset 0 0 0 1px var(--line);
+      transition: background-color .25s ease, box-shadow .25s ease, transform .2s ease;
+    }
+    .effort-bar.b1 { height: 38%; }
+    .effort-bar.b2 { height: 58%; }
+    .effort-bar.b3 { height: 78%; }
+    .effort-bar.b4 { height: 100%; }
+    .effort-bar.lit {
+      background: var(--effort-color);
+      box-shadow: 0 2px 10px color-mix(in srgb, var(--effort-color) 42%, transparent);
+    }
+    .tile-model.eff-xhigh .effort-bar.lit {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--xhigh) 85%, #ffffff), var(--xhigh));
+    }
+
+    /* Tile C: Operations (Execs & Thoughts) */
+    .ops-pair {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .ops-stat {
+      display: flex; align-items: center; gap: 6px; min-width: 0;
+    }
+    .ops-stat svg { width: 14px; height: 14px; color: var(--fg-muted); flex-shrink: 0; }
+    .ops-stat.exec svg { color: var(--primary); }
+    .ops-stat.thought svg { color: var(--ok); }
+    .ops-num {
+      font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1;
+    }
+    .err-pip {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 1px 5px; border-radius: 6px;
+      font-size: 10px; font-weight: 700;
+      color: var(--err);
+      background: color-mix(in srgb, var(--err) 14%, transparent);
+    }
+    .ratio-track {
+      margin-top: 10px; height: 6px; border-radius: 99px;
+      background: var(--fill-strong); overflow: hidden;
+      display: flex; gap: 2px;
+    }
+    .ratio-seg { height: 100%; border-radius: 99px; transition: width .3s ease; }
+    .ratio-seg.exec { background: var(--primary); }
+    .ratio-seg.fail { background: var(--err); }
+    .ratio-seg.thought { background: var(--ok); }
+
+    /* Tile D: Tokens */
+    .tok-head {
+      display: flex; align-items: center; gap: 7px; min-width: 0;
+    }
+    .tok-head svg { width: 15px; height: 15px; color: var(--fg-muted); flex-shrink: 0; }
+    .tok-val {
+      font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tok-val.pending { color: var(--fg-faint); }
+    .mag-track {
+      margin-top: 10px; height: 6px; border-radius: 99px;
+      background: var(--fill-strong); overflow: hidden;
+    }
+    .mag-fill {
+      height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, var(--primary), var(--xhigh));
+      transition: width .35s ease;
+    }
+    .mag-fill.pulse {
+      width: 36% !important;
+      animation: slidePulse 1.5s ease-in-out infinite;
+    }
+    @keyframes slidePulse {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(300%); }
+    }
+
+    /* Tile E: Sandbox & Diff */
+    .tile-sandbox.sb-ro {
+      background:
+        radial-gradient(100px 65px at 100% 0%, color-mix(in srgb, var(--ok) 12%, transparent), transparent 72%),
+        var(--card);
+    }
+    .tile-sandbox.sb-rw {
+      background:
+        radial-gradient(100px 65px at 100% 0%, color-mix(in srgb, var(--warn) 14%, transparent), transparent 72%),
+        var(--card);
+    }
+    .tile-sandbox.sb-full {
+      background:
+        radial-gradient(100px 65px at 100% 0%, color-mix(in srgb, var(--err) 16%, transparent), transparent 72%),
+        var(--card);
+    }
+    .sb-head {
+      display: flex; align-items: center; gap: 7px; min-width: 0;
+    }
+    .sb-icon {
+      width: 22px; height: 22px; border-radius: 7px; flex-shrink: 0;
+      display: grid; place-items: center;
+    }
+    .sb-icon svg { width: 13px; height: 13px; }
+    .sb-ro .sb-icon   { color: var(--ok);   background: color-mix(in srgb, var(--ok) 14%, transparent); }
+    .sb-rw .sb-icon   { color: var(--warn); background: color-mix(in srgb, var(--warn) 15%, transparent); }
+    .sb-full .sb-icon { color: var(--err);  background: color-mix(in srgb, var(--err) 15%, transparent); }
+    .sb-mode {
+      font-size: 12px; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sb-ro .sb-mode   { color: var(--ok); }
+    .sb-rw .sb-mode   { color: var(--warn); }
+    .sb-full .sb-mode { color: var(--err); }
+
+    .sb-foot {
+      margin-top: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .diff-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 7px; border-radius: 7px;
+      font-size: 11px; font-weight: 600;
+      background: var(--fill); color: var(--fg-muted);
+    }
+    .diff-badge.dirty {
+      color: var(--warn);
+      background: color-mix(in srgb, var(--warn) 14%, transparent);
+    }
+    .diff-badge svg { width: 12px; height: 12px; }
+
+    /* === BENTO CARDS (Prompt / Stream / Diff / Output) === */
+    .bento-card {
+      background: var(--card);
+      border-radius: var(--r-tile);
+      box-shadow: var(--shadow-tile);
+      padding: 12px 14px;
+    }
+
+    /* Prompt Card (Quote Rail Layout, ZERO Heading) */
+    .prompt-wrap {
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .prompt-rail {
+      width: 3px; align-self: stretch; border-radius: 99px; flex-shrink: 0;
+      background: linear-gradient(180deg, var(--primary), color-mix(in srgb, var(--primary) 30%, transparent));
+    }
+    .prompt-content { flex: 1; min-width: 0; }
+    .prompt-top {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+    }
+    .prompt-text {
+      margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--fg);
+      white-space: pre-wrap; word-break: break-word;
+      flex: 1; min-width: 0;
+    }
+    .prompt-text.collapsed {
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .mini-icon-btn {
+      width: 24px; height: 24px; border-radius: 7px; border: 0;
+      background: var(--fill); color: var(--fg-muted);
+      display: grid; place-items: center; flex-shrink: 0;
+      transition: background-color .14s ease, color .14s ease;
+    }
+    .mini-icon-btn:hover { background: var(--hover); color: var(--fg); }
+    .mini-icon-btn.copied { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+    .mini-icon-btn svg { width: 13px; height: 13px; }
+
+    .chip-row {
+      margin-top: 9px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .meta-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 8px; border-radius: 8px;
+      background: var(--fill); color: var(--fg-muted);
+      font-size: 11px; max-width: 100%;
+      border: 0;
+    }
+    .meta-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .meta-chip svg { width: 12px; height: 12px; flex-shrink: 0; }
+    .meta-chip.scope {
+      color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 11%, transparent);
+    }
+    .meta-chip.clickable:hover { background: var(--hover); color: var(--fg); }
+
+    /* Stream Card Bar */
+    .stream-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 10px;
+    }
+    .activity-pill {
+      flex: 1; min-width: 0;
+      display: flex; align-items: center; gap: 8px;
+      height: 30px; padding: 0 11px; border-radius: 10px;
+      background: var(--fill); font-size: 11.5px; color: var(--fg-muted);
+    }
+    .activity-pill .dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--fg-faint); flex-shrink: 0;
+    }
+    .activity-pill.running .dot { background: var(--warn); animation: ping 1.6s infinite; }
+    .activity-pill.ok .dot { background: var(--ok); }
+    .activity-pill.err .dot { background: var(--err); }
+    .activity-pill .val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg); }
+
+    /* Timeline */
+    .timeline {
+      position: relative; padding-left: 16px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .timeline::before {
+      content: ""; position: absolute; left: 4px; top: 8px; bottom: 8px;
+      width: 1.5px; border-radius: 99px; background: var(--line);
+    }
+    .step { position: relative; }
+    .step::before {
+      content: ""; position: absolute; left: -15px; top: 10px;
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--fg-faint); box-shadow: 0 0 0 2.5px var(--card);
+    }
+    .step.thought::before { background: var(--ok); }
+    .step.exec::before { background: var(--primary); }
+    .step.exec.running::before { background: var(--warn); }
+    .step.exec.failed::before { background: var(--err); }
+
+    .older-pill {
+      align-self: flex-start;
+      display: inline-flex; align-items: center; gap: 5px;
+      border: 1px dashed var(--line); border-radius: 9px;
+      background: transparent; color: var(--fg-muted);
+      padding: 4px 10px; font-size: 11px;
+      transition: background-color .14s ease, color .14s ease;
+    }
+    .older-pill:hover { background: var(--hover); color: var(--fg); }
+    .older-pill svg { width: 12px; height: 12px; }
+
+    .thought-bubble {
+      padding: 8px 11px; border-radius: var(--r-sub);
+      background: var(--fill);
+      font-size: 12.5px; white-space: pre-wrap; word-break: break-word;
+    }
+
+    .exec-box {
+      border-radius: var(--r-sub); overflow: hidden;
+      border: 1px solid var(--line); background: var(--bg);
+    }
+    .exec-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      padding: 8px 10px;
+    }
+    .exec-cmd { font-size: 11.5px; line-height: 1.45; word-break: break-all; color: var(--fg); }
+    .exec-cwd { font-size: 10.5px; color: var(--fg-muted); margin-top: 2px; }
+    .exec-state {
+      width: 20px; height: 20px; border-radius: 6px; flex-shrink: 0;
+      display: grid; place-items: center;
+      background: var(--fill); color: var(--fg-muted);
+    }
+    .exec-state svg { width: 12px; height: 12px; }
+    .exec-state.done    { color: var(--ok);   background: color-mix(in srgb, var(--ok) 13%, transparent); }
+    .exec-state.failed  { color: var(--err);  background: color-mix(in srgb, var(--err) 14%, transparent); }
+    .exec-state.running { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+    .exec-state.running svg { animation: spin 1.1s linear infinite; }
+
+    .exec-toggle {
+      width: 100%; border: 0; border-top: 1px solid var(--line);
+      background: transparent; color: var(--fg-muted);
+      padding: 5px 10px; font-size: 10.5px;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: background-color .14s ease, color .14s ease;
+    }
+    .exec-toggle:hover { background: var(--hover); color: var(--fg); }
+    .exec-toggle-left { display: inline-flex; align-items: center; gap: 5px; }
+    .exec-toggle svg { width: 12px; height: 12px; }
+    .exec-out {
+      margin: 0; padding: 8px 10px;
+      border-top: 1px solid var(--line);
+      background: var(--fill);
+      font-size: 11px; line-height: 1.5; color: var(--fg-muted);
+      white-space: pre-wrap; word-break: break-word;
+      max-height: 180px; overflow-y: auto;
+    }
+
+    /* Diff & Output Cards (Icon Bar, Zero Text Heading) */
+    .card-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 8px;
+    }
+    .card-strip-left {
+      display: inline-flex; align-items: center; gap: 7px; min-width: 0;
+    }
+    .strip-badge {
+      width: 24px; height: 24px; border-radius: 8px; flex-shrink: 0;
+      display: grid; place-items: center;
+    }
+    .strip-badge svg { width: 13px; height: 13px; }
+    .strip-badge.diff { color: var(--warn); background: color-mix(in srgb, var(--warn) 15%, transparent); }
+    .strip-badge.out  { color: var(--ok);   background: color-mix(in srgb, var(--ok) 14%, transparent); }
+
+    .bento-card.diff-card {
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--warn) 38%, var(--card-line));
+    }
+    .diff-lines {
+      margin: 0; padding: 9px 11px; border-radius: var(--r-sub);
+      background: var(--fill); font-size: 11.5px; line-height: 1.55;
+      max-height: 200px; overflow-y: auto;
+    }
+    .diff-line { display: flex; gap: 8px; white-space: pre-wrap; word-break: break-all; }
+    .diff-code { font-weight: 700; min-width: 20px; }
+    .diff-code.add { color: var(--ok); }
+    .diff-code.mod { color: var(--warn); }
+    .diff-code.del { color: var(--err); }
+
+    .answer-pre {
+      margin: 0; padding: 10px 12px; border-radius: var(--r-sub);
+      background: var(--fill);
+      font-size: 12px; line-height: 1.6;
+      white-space: pre-wrap; word-break: break-word;
+      max-height: 300px; overflow-y: auto;
+    }
+
+    /* Empty Bento State */
+    .empty-bento {
+      padding: 40px 20px;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      text-align: center;
+    }
+    .empty-icon {
+      width: 48px; height: 48px; border-radius: 15px;
+      background: var(--fill);
+      display: grid; place-items: center;
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+    .empty-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: 99px;
+      background: var(--fill); color: var(--fg-muted);
+      font-size: 12px;
+    }
+    .empty-action {
+      border: 0; padding: 6px 12px; border-radius: 10px;
+      background: color-mix(in srgb, var(--primary) 12%, transparent);
+      color: var(--primary); font-size: 11.5px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .empty-action:hover { background: color-mix(in srgb, var(--primary) 18%, transparent); }
+    .empty-action svg { width: 13px; height: 13px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-cluster">
+      <div class="brand-mark" title="Codex Collab">
+        <svg width="18" height="18" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <circle cx="22" cy="32" r="11" stroke="#3b82f6" stroke-width="5"/>
+          <circle cx="42" cy="32" r="11" stroke="#10b981" stroke-width="5"/>
+          <path d="M27 25L37 39M37 25L27 39" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div id="live-beacon" class="beacon" title="Live status">
+        <span class="beacon-dot"></span>
+        <span id="live-count" class="beacon-count mono tnum" style="display:none;"></span>
+      </div>
+    </div>
+
+    <div class="toolbar-controls">
+      <div id="scope-seg" class="bento-seg" style="display:none;" role="group" aria-label="Scope">
+        <button id="btn-scope-conv" type="button" data-scope="conv" title="Current conversation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span id="cnt-conv" class="mono tnum">0</span>
+        </button>
+        <button id="btn-scope-all" type="button" data-scope="all" title="All history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span id="cnt-all" class="mono tnum">0</span>
+        </button>
+      </div>
+
+      <div class="bento-select">
+        <select id="run-select" aria-label="Run history" title="Switch run"></select>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4.5 6.2L8 9.8l3.5-3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <button id="btn-clear" class="bento-icon-btn danger" type="button" title="Clear history" aria-label="Clear history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="main" id="main-content">
+    <div class="bento-card empty-bento">
+      <div class="empty-icon">
+        <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
+          <circle cx="22" cy="32" r="10" stroke="#3b82f6" stroke-width="4.5"/>
+          <circle cx="42" cy="32" r="10" stroke="#10b981" stroke-width="4.5"/>
+          <path d="M27 25L37 39M37 25L27 39" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="empty-pill mono">···</span>
+    </div>
+  </main>
+
+  <script>
+    const RECENT_VISIBLE_STEPS = 6;
+    const CIRC = 2 * Math.PI * 19; // r=19 -> 119.38
+
+    const SVG = {
+      check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+      cross: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+      alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+      spin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>',
+      cpu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>',
+      terminal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>',
+      spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>',
+      layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+      lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+      edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+      shieldAlert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+      diff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>',
+      folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
+      target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg>',
+      hash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>',
+      chevDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
+      chevUp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>',
+      chevRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+      timeline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1.5" fill="currentColor" stroke="none"/></svg>',
+      code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+      copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+      globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+      arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+    };
+
+    let latestState = null;
+    let followLatest = true;
+    let selectedRunId = '';
+    let filterMode = 'conv';
+    let workspaceUris = [];
+    let viewMode = 'timeline';
+    let pollTimer = null;
+    let tickTimer = null;
+
+    if (window.sidecar?.onWorkspaceChange) {
+      window.sidecar.onWorkspaceChange((uris) => {
+        workspaceUris = Array.isArray(uris) ? uris : [];
+        fetchState();
+      });
+    }
+
+    const expandedPromptRuns = new Set();
+    const expandedOlderRuns = new Set();
+    const outputOverride = new Map();
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function fmtDur(ms) {
+      if (ms == null || ms < 0) return '0.0s';
+      if (ms < 1000) return `${Math.round(ms)}ms`;
+      const sec = ms / 1000;
+      if (sec < 60) return `${sec.toFixed(1)}s`;
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}m${s < 10 ? '0' : ''}${s}s`;
+    }
+
+    function fmtTokens(n) {
+      if (n == null) return '···';
+      if (n >= 1000000) return `${(n / 1000000).toFixed(2)}M`;
+      if (n >= 10000) return `${(n / 1000).toFixed(1)}k`;
+      return n.toLocaleString();
+    }
+
+    function shortPath(p) {
+      if (!p) return '-';
+      const parts = String(p).replace(/\\/g, '/').split('/').filter(Boolean);
+      if (parts.length <= 2) return p;
+      return `…/${parts.slice(-2).join('/')}`;
+    }
+
+    function effortLevel(effort) {
+      const e = String(effort || '').toLowerCase();
+      if (e === 'low' || e === 'minimal') return { bars: 1, cls: 'eff-low', key: 'low' };
+      if (e === 'medium' || e === 'med') return { bars: 2, cls: 'eff-medium', key: 'medium' };
+      if (e === 'high') return { bars: 3, cls: 'eff-high', key: 'high' };
+      if (e === 'xhigh' || e === 'extra_high' || e === 'max') return { bars: 4, cls: 'eff-xhigh', key: 'xhigh' };
+      return { bars: 2, cls: 'eff-medium', key: e || 'default' };
+    }
+
+    function getRunElapsedMs(run) {
+      if (run.duration_ms != null) return run.duration_ms;
+      const startMs = run.ts_ms || (run.started_ts ? Date.parse(run.started_ts) : 0);
+      return startMs ? Math.max(0, Date.now() - startMs) : 0;
+    }
+
+    function renderRunSelect(runs) {
+      const selEl = document.getElementById('run-select');
+      if (!runs.length) {
+        selEl.innerHTML = '<option value="">—</option>';
+        selEl.disabled = true;
+        return;
+      }
+      selEl.disabled = false;
+      const autoOpt = `<option value="__AUTO__" ${followLatest ? 'selected' : ''}>⚡ ${runs.length}</option>`;
+      const items = runs.map((r) => {
+        const dot = r.status === 'running' ? '●' : (r.status === 'error' ? '✕' : (r.verdict === 'NEEDS_REVISION' ? '▲' : '✓'));
+        const text = (r.prompt_preview || r.role || r.run_id).slice(0, 24);
+        const selAttr = !followLatest && r.run_id === selectedRunId ? 'selected' : '';
+        return `<option value="${esc(r.run_id)}" ${selAttr}>${esc(`${dot} ${text}`)}</option>`;
+      }).join('');
+      selEl.innerHTML = autoOpt + items;
+    }
+
+    function renderBentoDashboard(run, detail) {
+      const steps = detail.steps || [];
+      const execSteps = steps.filter((s) => s.kind === 'exec');
+      const thoughtCount = steps.filter((s) => s.kind === 'thought').length;
+      const failedCount = execSteps.filter((s) => s.failed).length;
+      const okExecCount = execSteps.length - failedCount;
+      const totalOps = execSteps.length + thoughtCount;
+
+      const diffLines = run.diff_summary ? run.diff_summary.split(/\r?\n/).filter(Boolean) : [];
+      const diffFiles = diffLines.length;
+      const elapsed = fmtDur(getRunElapsedMs(run));
+
+      const modelName = detail.resolved_model || run.resolved_model || run.model || 'default';
+      const eff = effortLevel(detail.resolved_effort || run.resolved_effort || run.effort);
+      const tokens = detail.live_tokens ?? run.tokens_used;
+
+      let ringCls = 'ring-gauge';
+      let arcOffset = 0;
+      let glyph = SVG.check;
+      let verdictHtml = '';
+
+      if (run.status === 'running') {
+        ringCls += ' running';
+        arcOffset = CIRC * 0.68;
+        glyph = execSteps.some((s) => s.running) ? SVG.terminal : SVG.spark;
+      } else if (run.status === 'error') {
+        ringCls += ' err';
+        glyph = SVG.cross;
+        verdictHtml = `<span class="verdict-chip err mono">ERR ${esc(run.exit_code ?? '')}</span>`;
+      } else if (run.verdict === 'NEEDS_REVISION') {
+        ringCls += ' rev';
+        glyph = SVG.alert;
+        const bBadge = run.blocker_count > 0 ? ` · ${run.blocker_count}` : '';
+        verdictHtml = `<span class="verdict-chip rev mono">REV${bBadge}</span>`;
+      } else if (run.verdict === 'PASS') {
+        glyph = SVG.check;
+        verdictHtml = `<span class="verdict-chip pass mono">PASS</span>`;
+      }
+
+      const sbRaw = run.sandbox || 'read-only';
+      let sbCls = 'sb-ro';
+      let sbIcon = SVG.lock;
+      let sbShort = 'read-only';
+      if (sbRaw === 'workspace-write') {
+        sbCls = 'sb-rw';
+        sbIcon = SVG.edit;
+        sbShort = 'workspace-write';
+      } else if (sbRaw === 'danger-full-access') {
+        sbCls = 'sb-full';
+        sbIcon = SVG.shieldAlert;
+        sbShort = 'full-access';
+      }
+
+      const execPct = totalOps > 0 ? (okExecCount / totalOps) * 100 : 0;
+      const failPct = totalOps > 0 ? (failedCount / totalOps) * 100 : 0;
+      const thoughtPct = totalOps > 0 ? (thoughtCount / totalOps) * 100 : 0;
+
+      // Log-scaled visual magnitude bar for tokens (1k .. 250k)
+      let tokPct = 0;
+      if (tokens != null && tokens > 0) {
+        tokPct = Math.max(8, Math.min(100, (Math.log10(Math.max(500, tokens)) - 2.6) / 2.8 * 100));
+      }
+
+      const modelTooltip = [
+        modelName,
+        `effort: ${eff.key} (${eff.bars}/4)`,
+        detail.provider || '',
+        detail.codex_version || '',
+      ].filter(Boolean).join(' · ');
+
+      const effortBarsHtml = [1, 2, 3, 4].map((idx) =>
+        `<span class="effort-bar b${idx} ${idx <= eff.bars ? 'lit' : ''}"></span>`
+      ).join('');
+
+      return `
+        <section class="bento-grid">
+          <div class="bento-tile tile-hero" title="${esc(run.direction)} · ${esc(run.workflow)} · ${esc(run.role)}">
+            <div class="hero-row">
+              <div class="${ringCls}">
+                <svg class="ring-svg" viewBox="0 0 48 48">
+                  <circle class="ring-track" cx="24" cy="24" r="19"></circle>
+                  <circle class="ring-arc" cx="24" cy="24" r="19"
+                    stroke-dasharray="${CIRC.toFixed(2)}"
+                    stroke-dashoffset="${arcOffset.toFixed(2)}"></circle>
+                </svg>
+                <span class="ring-glyph">${glyph}</span>
+              </div>
+              <div class="hero-body">
+                <div class="hero-top">
+                  <span id="hero-clock" class="hero-clock mono tnum">${esc(elapsed)}</span>
+                  ${verdictHtml}
+                </div>
+                <div class="flow-strip">
+                  <span class="flow-pill mono">${esc(run.direction)}</span>
+                  ${run.workflow && run.workflow !== 'direct' ? `<span class="flow-pill accent mono">${esc(run.workflow)}</span>` : ''}
+                  ${run.role ? `<span class="flow-pill mono">${esc(run.role)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bento-tile tile-model ${eff.cls}" title="${esc(modelTooltip)}" aria-label="${esc(modelTooltip)}">
+            <div class="model-head">
+              <span class="model-glyph">${SVG.cpu}</span>
+              <span class="model-name mono">${esc(modelName)}</span>
+            </div>
+            <div class="effort-meter" role="meter" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${eff.bars}">
+              ${effortBarsHtml}
+            </div>
+          </div>
+
+          <div class="bento-tile tile-ops" title="Exec: ${execSteps.length} (${failedCount} failed) · Thoughts: ${thoughtCount}">
+            <div class="ops-pair">
+              <div class="ops-stat exec">
+                ${SVG.terminal}
+                <span class="ops-num mono tnum">${execSteps.length}</span>
+                ${failedCount > 0 ? `<span class="err-pip mono tnum">!${failedCount}</span>` : ''}
+              </div>
+              <div class="ops-stat thought">
+                ${SVG.spark}
+                <span class="ops-num mono tnum">${thoughtCount}</span>
+              </div>
+            </div>
+            <div class="ratio-track">
+              ${execPct > 0 ? `<span class="ratio-seg exec" style="width:${execPct.toFixed(1)}%"></span>` : ''}
+              ${failPct > 0 ? `<span class="ratio-seg fail" style="width:${failPct.toFixed(1)}%"></span>` : ''}
+              ${thoughtPct > 0 ? `<span class="ratio-seg thought" style="width:${thoughtPct.toFixed(1)}%"></span>` : ''}
+            </div>
+          </div>
+
+          <div class="bento-tile tile-tokens" title="${tokens != null ? `${tokens.toLocaleString()} tokens` : 'Counting tokens...'}">
+            <div class="tok-head">
+              ${SVG.layers}
+              <span class="tok-val mono tnum ${tokens == null ? 'pending' : ''}">${esc(fmtTokens(tokens))}</span>
+            </div>
+            <div class="mag-track">
+              <div class="mag-fill ${tokens == null && run.status === 'running' ? 'pulse' : ''}" style="width:${tokPct.toFixed(1)}%"></div>
+            </div>
+          </div>
+
+          <div class="bento-tile tile-sandbox ${sbCls}" title="${esc(sbRaw)} · ${diffFiles} files changed">
+            <div class="sb-head">
+              <span class="sb-icon">${sbIcon}</span>
+              <span class="sb-mode mono">${esc(sbShort)}</span>
+            </div>
+            <div class="sb-foot">
+              <span class="diff-badge mono tnum ${diffFiles > 0 ? 'dirty' : ''}">
+                ${SVG.diff}
+                <span>±${diffFiles}</span>
+              </span>
+              ${run.platform ? `<span class="flow-pill mono" style="font-size:10px;padding:1px 6px;">${esc(run.platform)}</span>` : ''}
+            </div>
+          </div>
+        </section>`;
+    }
+
+    function renderDiffCard(run) {
+      if (!run.diff_summary) return '';
+      const lines = run.diff_summary.split(/\r?\n/).filter(Boolean);
+      const rows = lines.map((line) => {
+        const code = line.slice(0, 2).trim() || 'M';
+        const file = line.slice(3) || line;
+        const cls = code.includes('D') ? 'del' : (code.includes('A') || code.includes('?') ? 'add' : 'mod');
+        return `<div class="diff-line"><span class="diff-code ${cls}">${esc(code)}</span><span>${esc(file)}</span></div>`;
+      }).join('');
+      return `
+        <section class="bento-card diff-card" title="Git diff scope">
+          <div class="card-strip">
+            <div class="card-strip-left">
+              <span class="strip-badge diff">${SVG.diff}</span>
+              <span class="diff-badge dirty mono tnum">±${lines.length}</span>
+            </div>
+            <span class="meta-chip mono" title="${esc(run.workdir)}">${SVG.folder}<span>${esc(shortPath(run.workdir))}</span></span>
+          </div>
+          <div class="diff-lines mono">${rows}</div>
+        </section>`;
+    }
+
+    function renderOutputCard(run, detail) {
+      if (!detail.final_output) return '';
+      return `
+        <section class="bento-card">
+          <div class="card-strip">
+            <div class="card-strip-left">
+              <span class="strip-badge out">${SVG.check}</span>
+              ${run.verdict ? `<span class="verdict-chip ${run.verdict === 'PASS' ? 'pass' : 'rev'} mono">${esc(run.verdict)}</span>` : ''}
+            </div>
+            <button id="btn-copy-out" class="mini-icon-btn" type="button" title="Copy output" aria-label="Copy output">${SVG.copy}</button>
+          </div>
+          <pre class="answer-pre">${esc(detail.final_output)}</pre>
+        </section>`;
+    }
+
+    function renderMain(state) {
+      latestState = state;
+      const runs = state.runs || [];
+      const runningCount = state.runningCount || 0;
+
+      const scopeSeg = document.getElementById('scope-seg');
+      if (state.hasConversationId) {
+        scopeSeg.style.display = '';
+        document.getElementById('cnt-conv').textContent = state.convCount ?? runs.length;
+        document.getElementById('cnt-all').textContent = state.totalAllCount ?? runs.length;
+        document.getElementById('btn-scope-conv').classList.toggle('active', filterMode === 'conv');
+        document.getElementById('btn-scope-all').classList.toggle('active', filterMode === 'all');
+      } else {
+        scopeSeg.style.display = 'none';
+      }
+
+      let run = null;
+      if (followLatest) {
+        run = runs[0] || null;
+        selectedRunId = run?.run_id || '';
+      } else {
+        run = runs.find((r) => r.run_id === selectedRunId) || runs[0] || null;
+        if (!run) {
+          followLatest = true;
+          selectedRunId = '';
+        }
+      }
+      renderRunSelect(runs);
+
+      const beacon = document.getElementById('live-beacon');
+      const liveCnt = document.getElementById('live-count');
+      beacon.classList.toggle('running', runningCount > 0);
+      beacon.classList.toggle('err', runningCount === 0 && run?.status === 'error');
+      beacon.classList.toggle('locked', runningCount === 0 && !followLatest);
+      if (runningCount > 0) {
+        liveCnt.style.display = '';
+        liveCnt.textContent = String(runningCount);
+        beacon.title = `Running (${runningCount})`;
+      } else {
+        liveCnt.style.display = 'none';
+        beacon.title = followLatest ? 'Auto-follow latest' : 'Pinned run';
+      }
+
+      const container = document.getElementById('main-content');
+      if (!run) {
+        const hasOther = state.hasConversationId && filterMode === 'conv' && (state.totalAllCount || 0) > 0;
+        container.innerHTML = `
+          <div class="bento-card empty-bento">
+            <div class="empty-icon">
+              <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
+                <circle cx="22" cy="32" r="10" stroke="#3b82f6" stroke-width="4.5"/>
+                <circle cx="42" cy="32" r="10" stroke="#10b981" stroke-width="4.5"/>
+                <path d="M27 25L37 39M37 25L27 39" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="empty-pill mono">/codex-collab</span>
+            ${hasOther ? `<button id="btn-show-all" class="empty-action mono" type="button">${SVG.globe}<span>${state.totalAllCount}</span></button>` : ''}
+          </div>`;
+        const showAllBtn = document.getElementById('btn-show-all');
+        if (showAllBtn) {
+          showAllBtn.addEventListener('click', () => {
+            filterMode = 'all';
+            followLatest = true;
+            fetchState();
+          });
+        }
+        schedulePoll(1800);
+        return;
+      }
+
+      const detail = state.activeDetail || {};
+      const promptOpen = expandedPromptRuns.has(run.run_id);
+      const promptText = run.task_prompt || '—';
+      const isLongPrompt = promptText.length > 110 || promptText.includes('\n');
+      const liveSid = detail.live_session_id || run.session_id || '';
+
+      const steps = detail.steps || [];
+      let stepsHtml = '';
+      if (viewMode === 'raw') {
+        stepsHtml = `<pre class="answer-pre mono">${esc(detail.raw_tail || '···')}</pre>`;
+      } else if (!steps.length) {
+        stepsHtml = `<div style="padding:8px 4px;color:var(--fg-faint);font-size:12px;" class="mono">${run.status === 'running' ? '···' : '—'}</div>`;
+      } else {
+        const showAllOlder = expandedOlderRuns.has(run.run_id);
+        const hiddenCount = !showAllOlder && steps.length > RECENT_VISIBLE_STEPS
+          ? steps.length - RECENT_VISIBLE_STEPS
+          : 0;
+        const visibleSteps = hiddenCount > 0 ? steps.slice(hiddenCount) : steps;
+
+        const olderToggle = hiddenCount > 0
+          ? `<button id="btn-older" class="older-pill mono tnum" type="button">${SVG.chevRight}<span>+${hiddenCount}</span></button>`
+          : (steps.length > RECENT_VISIBLE_STEPS
+            ? `<button id="btn-older" class="older-pill mono tnum" type="button">${SVG.chevUp}<span>-${steps.length - RECENT_VISIBLE_STEPS}</span></button>`
+            : '');
+
+        stepsHtml = `<div class="timeline">${olderToggle}${visibleSteps.map((st, vIdx) => {
+          const absIdx = hiddenCount + vIdx;
+          if (st.kind === 'exec') {
+            const cls = st.running ? 'running' : (st.failed ? 'failed' : 'done');
+            const stateGlyph = st.running ? SVG.spin : (st.failed ? SVG.cross : SVG.check);
+            const outKey = `${run.run_id}:${absIdx}`;
+            const isOpen = outputOverride.has(outKey) ? outputOverride.get(outKey) : Boolean(st.failed);
+            const lines = st.output ? st.output.split(/\r?\n/).length : 0;
+            const outBlock = st.output ? `
+              <button class="exec-toggle mono tnum" data-out-key="${esc(outKey)}" data-open="${isOpen ? '1' : '0'}" type="button">
+                <span class="exec-toggle-left">${isOpen ? SVG.chevDown : SVG.chevRight}<span>${lines}L</span></span>
+                <span>${st.output.length}B</span>
+              </button>
+              ${isOpen ? `<pre class="exec-out mono">${esc(st.output)}</pre>` : ''}` : '';
+            return `
+              <div class="step exec ${cls}">
+                <div class="exec-box">
+                  <div class="exec-head">
+                    <div style="min-width:0;">
+                      <div class="exec-cmd mono">$ ${esc(st.text)}</div>
+                      ${st.cwd ? `<div class="exec-cwd mono">${esc(shortPath(st.cwd))}</div>` : ''}
+                    </div>
+                    <span class="exec-state ${cls}" title="${esc(st.meta || cls)}">${stateGlyph}</span>
+                  </div>
+                  ${outBlock}
+                </div>
+              </div>`;
+          }
+          return `
+            <div class="step thought">
+              <div class="thought-bubble">${esc(st.text)}</div>
+            </div>`;
+        }).join('')}</div>`;
+      }
+
+      const actClass = run.status === 'running' ? 'running' : (run.status === 'error' ? 'err' : 'ok');
+
+      container.innerHTML = `
+        ${renderBentoDashboard(run, detail)}
+
+        <section class="bento-card">
+          <div class="prompt-wrap">
+            <div class="prompt-rail"></div>
+            <div class="prompt-content">
+              <div class="prompt-top">
+                <pre class="prompt-text ${promptOpen ? '' : 'collapsed'}">${esc(promptText)}</pre>
+                ${isLongPrompt ? `<button id="btn-prompt-toggle" class="mini-icon-btn" type="button" title="${promptOpen ? 'Collapse' : 'Expand'}">${promptOpen ? SVG.chevUp : SVG.chevDown}</button>` : ''}
+              </div>
+              <div class="chip-row">
+                ${run.scope ? `<span class="meta-chip scope mono" title="${esc(run.scope)}">${SVG.target}<span>${esc(run.scope)}</span></span>` : ''}
+                <span class="meta-chip mono" title="${esc(run.workdir || '')}">${SVG.folder}<span>${esc(shortPath(run.workdir))}</span></span>
+                ${liveSid ? `<button id="btn-copy-sid" class="meta-chip clickable mono" type="button" data-sid="${esc(liveSid)}" title="Copy session ID: ${esc(liveSid)}">${SVG.hash}<span>${esc(liveSid.slice(0, 8))}</span></button>` : ''}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="bento-card">
+          <div class="stream-bar">
+            <div class="activity-pill ${actClass}" title="${esc(detail.current_activity || '')}">
+              <span class="dot"></span>
+              <span class="val mono">${esc(detail.current_activity || '—')}</span>
+            </div>
+            <div class="bento-seg" id="view-toggle" role="group" aria-label="View mode">
+              <button data-v="timeline" class="${viewMode === 'timeline' ? 'active' : ''}" type="button" title="Timeline">${SVG.timeline}</button>
+              <button data-v="raw" class="${viewMode === 'raw' ? 'active' : ''}" type="button" title="Raw logs">${SVG.code}</button>
+            </div>
+          </div>
+          ${stepsHtml}
+        </section>
+
+        ${renderDiffCard(run)}
+        ${renderOutputCard(run, detail)}
+      `;
+
+      const pBtn = document.getElementById('btn-prompt-toggle');
+      if (pBtn) {
+        pBtn.addEventListener('click', () => {
+          if (expandedPromptRuns.has(run.run_id)) expandedPromptRuns.delete(run.run_id);
+          else expandedPromptRuns.add(run.run_id);
+          renderMain(latestState);
+        });
+      }
+
+      const olderBtn = document.getElementById('btn-older');
+      if (olderBtn) {
+        olderBtn.addEventListener('click', () => {
+          if (expandedOlderRuns.has(run.run_id)) expandedOlderRuns.delete(run.run_id);
+          else expandedOlderRuns.add(run.run_id);
+          renderMain(latestState);
+        });
+      }
+
+      const seg = document.getElementById('view-toggle');
+      if (seg) {
+        seg.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-v]');
+          if (!btn) return;
+          viewMode = btn.getAttribute('data-v');
+          renderMain(latestState);
+        });
+      }
+
+      const sidBtn = document.getElementById('btn-copy-sid');
+      if (sidBtn) {
+        sidBtn.addEventListener('click', async () => {
+          const sid = sidBtn.getAttribute('data-sid') || '';
+          try {
+            await navigator.clipboard.writeText(sid);
+            sidBtn.innerHTML = `${SVG.check}<span>${esc(sid.slice(0, 8))}</span>`;
+            setTimeout(() => { sidBtn.innerHTML = `${SVG.hash}<span>${esc(sid.slice(0, 8))}</span>`; }, 1200);
+          } catch {}
+        });
+      }
+
+      const copyOutBtn = document.getElementById('btn-copy-out');
+      if (copyOutBtn) {
+        copyOutBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(detail.final_output || '');
+            copyOutBtn.classList.add('copied');
+            copyOutBtn.innerHTML = SVG.check;
+            setTimeout(() => {
+              copyOutBtn.classList.remove('copied');
+              copyOutBtn.innerHTML = SVG.copy;
+            }, 1200);
+          } catch {}
+        });
+      }
+
+      container.querySelectorAll('[data-out-key]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-out-key');
+          const cur = btn.getAttribute('data-open') === '1';
+          outputOverride.set(k, !cur);
+          renderMain(latestState);
+        });
+      });
+
+      syncClockTimer(run);
+      schedulePoll(runningCount > 0 ? 1000 : 2500);
+    }
+
+    function syncClockTimer(run) {
+      if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+      if (run && run.status === 'running') {
+        tickTimer = setInterval(() => {
+          const el = document.getElementById('hero-clock');
+          if (el) el.textContent = fmtDur(getRunElapsedMs(run));
+        }, 500);
+      }
+    }
+
+    function schedulePoll(ms) {
+      if (pollTimer) clearTimeout(pollTimer);
+      pollTimer = setTimeout(fetchState, ms);
+    }
+
+    async function fetchState() {
+      try {
+        const body = JSON.stringify({
+          conversationId: window.sidecar?.conversationId || '',
+          workspaceUris,
+          filterMode,
+          selectedRunId: followLatest ? '' : selectedRunId,
+        });
+        const res = window.sidecar?.fetch
+          ? await window.sidecar.fetch('/api/state', { method: 'POST', body })
+          : await fetch('/api/state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+        if (!res.ok) return;
+        const data = await res.json();
+        renderMain(data);
+      } catch (err) {
+        console.error(err);
+        schedulePoll(2500);
+      }
+    }
+
+    document.getElementById('scope-seg').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-scope]');
+      if (!btn) return;
+      const next = btn.getAttribute('data-scope');
+      if (next === filterMode) return;
+      filterMode = next;
+      followLatest = true;
+      selectedRunId = '';
+      fetchState();
+    });
+
+    document.getElementById('run-select').addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (!val || val === '__AUTO__') {
+        followLatest = true;
+        selectedRunId = '';
+      } else {
+        followLatest = false;
+        selectedRunId = val;
+      }
+      fetchState();
+    });
+
+    document.getElementById('btn-clear').addEventListener('click', async () => {
+      const body = JSON.stringify({
+        conversationId: window.sidecar?.conversationId || '',
+        workspaceUris,
+        filterMode,
+      });
+      if (window.sidecar?.fetch) {
+        await window.sidecar.fetch('/api/clear', { method: 'POST', body });
+      } else {
+        await fetch('/api/clear', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+      }
+      followLatest = true;
+      selectedRunId = '';
+      expandedPromptRuns.clear();
+      expandedOlderRuns.clear();
+      outputOverride.clear();
+      fetchState();
+    });
+
+    fetchState();
+  </script>
+</body>
+</html>

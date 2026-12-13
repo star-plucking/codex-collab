@@ -1,0 +1,6 @@
+{
+  "name": "collab_board",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Antigravity <-> Codex collaboration monitor sidecar"
+}

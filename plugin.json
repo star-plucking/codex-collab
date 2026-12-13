@@ -1,0 +1,21 @@
+{
+  "name": "codex-collab",
+  "version": "2.0.0",
+  "displayName": "Codex Collab",
+  "description": "Adaptive cross-platform collaboration between Antigravity and local OpenAI Codex CLI (L0–L3 triage, gemini-work / codex-work) with a Bento live telemetry sidecar.",
+  "author": {
+    "name": "star-plucking",
+    "url": "https://github.com/star-plucking"
+  },
+  "homepage": "https://github.com/star-plucking/codex-collab",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/star-plucking/codex-collab.git"
+  },
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "使用 /codex-collab 的 gemini-work 模式，先让 Codex 只读规划再实现新功能并做 Blocker 终审",
+    "使用 /codex-collab 的 codex-work 模式，将核心算法模块按 --scope 外包给 Codex 实现",
+    "用 /codex-collab 对当前未提交的 Git 改动做一次只读代码审查（--role review --uncommitted）"
+  ]
+}
