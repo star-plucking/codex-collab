@@ -5,7 +5,7 @@
 <h1>Codex Collab</h1>
 
 <p>
-  <strong>Adaptive Antigravity ↔ OpenAI Codex CLI collaboration plugin with a zero-label Bento live monitor.</strong>
+  <strong>Adaptive Antigravity ↔ OpenAI Codex CLI collaboration plugin with a Bento live monitor.</strong>
 </p>
 
 <p>
@@ -48,8 +48,8 @@ Most multi-agent bridges blindly outsource every trivial edit to an external CLI
       Small fixes stay local in Antigravity (<code>L0</code>). Medium/complex builds default to <code>gemini-work</code> with read-only Codex planning &amp; blocker review (<code>L1–L2</code>). Only heavy, bounded core slices delegate to <code>codex-work</code> (<code>L3</code>).
     </td>
     <td width="50%" valign="top">
-      <h3>🎨 Zero-Label Bento Sidecar</h3>
-      A tactile Apple/Linear-inspired <strong>Bento Grid</strong> live monitor where <em>layout expresses function</em>—ring gauges, 4-tier ascending reasoning effort bars, auto-resolved model chips, proportional op bars, and icon segmented controls.
+      <h3>🎨 Tactile Bento Sidecar</h3>
+      An Apple/Linear-inspired <strong>Bento Grid</strong> live monitor that pairs visual-first layout—ring gauges, 4-tier ascending reasoning effort bars, auto-resolved model chips, proportional op bars, and segmented controls—with concise micro-labels for instant clarity.
     </td>
   </tr>
   <tr>
@@ -97,7 +97,7 @@ flowchart LR
 
 ## 🎨 Bento Live Monitor
 
-The bundled Antigravity auxiliary sidecar (`sidecars/collab_board`) tracks every collaboration run in real time with **zero descriptive text labels**—communicating state purely through Bento geometry, iconography, and color semantics:
+The bundled Antigravity auxiliary sidecar (`sidecars/collab_board`) tracks every collaboration run in real time, combining Bento geometry, iconography, and color semantics with concise micro-labels:
 
 | Bento Tile / Control | Visual Grammar | What It Expresses |
 | :--- | :--- | :--- |
@@ -234,7 +234,7 @@ codex-collab/
 │   ├── sidecar.json                              # Cross-platform Node sidecar manifest
 │   ├── package.json                              # ESM module metadata
 │   ├── main.mjs                                  # Fast head/tail log parser & state API
-│   └── index.html                                # Zero-label Bento live UI (Light & Dark)
+│   └── index.html                                # Bento live telemetry UI (Light & Dark)
 └── skills/codex-collab/
     ├── SKILL.md                                  # Adaptive L0–L3 routing skill instructions
     ├── references/patterns.md                    # Multi-OS & workflow recipes

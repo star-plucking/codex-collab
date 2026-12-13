@@ -5,7 +5,7 @@
 <h1>Codex Collab</h1>
 
 <p>
-  <strong>Antigravity ↔ OpenAI Codex CLI 跨平台自适应协作插件 · 零文字标注 Bento 实时监控台</strong>
+  <strong>Antigravity ↔ OpenAI Codex CLI 跨平台自适应协作插件 · Bento 实时监控台</strong>
 </p>
 
 <p>
@@ -48,8 +48,8 @@
       小改动直接由 Antigravity 本地完成（<code>L0</code>）；中大型特性默认走 <code>gemini-work</code>，Codex 按需只读规划与终审（<code>L1–L2</code>）；仅将高密度算法、并发或独立核心切片交给 <code>codex-work</code>（<code>L3</code>）。
     </td>
     <td width="50%" valign="top">
-      <h3>🎨 Bento 风格 · 用布局表达功能</h3>
-      内置侧边栏监控台采用 Apple / Linear 风格 <strong>Bento 网格</strong>，彻底去除冗余文字标注——以环形仪表、<strong>四阶递进推理强度条</strong>、自动解析模型芯片、指令占比条与图标分段控件直觉传达状态。
+      <h3>🎨 Bento 风格实时监控台</h3>
+      内置侧边栏监控台采用 Apple / Linear 风格 <strong>Bento 网格</strong>，以环形仪表、<strong>四阶递进推理强度条</strong>、自动解析模型芯片、指令占比条与分段控件为核心视觉语言，辅以克制的极简微标签，兼顾美感与一目了然。
     </td>
   </tr>
   <tr>
@@ -97,7 +97,7 @@ flowchart LR
 
 ## 🎨 Bento 实时监控台
 
-侧边栏监控面板（`sidecars/collab_board`）支持亮/暗双色主题自适应，**以空间布局、图标与视觉能量条替代文字标注**，一眼扫完所有关键信息：
+侧边栏监控面板（`sidecars/collab_board`）支持亮/暗双色主题自适应，**以空间布局、图标与视觉能量条为主导，辅以精简必要的微标签**，一眼扫完所有关键信息：
 
 | Bento 卡片 / 控件 | 视觉表达方式 | 传达信息 |
 | :--- | :--- | :--- |
@@ -234,7 +234,7 @@ codex-collab/
 │   ├── sidecar.json                              # 跨平台 Node Sidecar 配置
 │   ├── package.json                              # ESM 模块配置
 │   ├── main.mjs                                  # 高速首尾日志解析与状态 API
-│   └── index.html                                # 零文字标注 Bento 实时界面（亮/暗主题）
+│   └── index.html                                # Bento 实时监控界面（亮/暗双色主题）
 └── skills/codex-collab/
     ├── SKILL.md                                  # L0–L3 自适应协作技能说明
     ├── references/patterns.md                    # 多系统与工作流配方参考
